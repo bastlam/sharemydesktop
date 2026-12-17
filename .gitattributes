@@ -1,0 +1,31 @@
+# Fins de ligne : LF dans le dépôt, CRLF dans le dossier de travail (comme .editorconfig),
+# quel que soit le réglage core.autocrlf du poste.
+* text=auto eol=crlf
+
+# Fichiers texte reconnus explicitement
+*.cs        text diff=csharp
+*.h         text diff=cpp
+*.cpp       text diff=cpp
+*.rc        text
+*.def       text
+*.xaml      text
+*.md        text diff=markdown
+*.json      text
+*.sln       text
+*.csproj    text
+*.vcxproj   text
+*.wixproj   text
+*.props     text
+*.targets   text
+*.wxs       text
+*.manifest  text
+*.ps1       text
+*.rtf       text
+
+# Binaires : jamais convertis
+*.png       binary
+*.ico       binary
+*.bin       binary
+*.msi       binary
+*.dll       binary
+*.exe       binary
