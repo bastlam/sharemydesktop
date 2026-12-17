@@ -69,6 +69,13 @@ ShareMyDesktop sert donc à **suivre** ce que font les autres, pas à **lire**
 le détail de leur écran. Pour la lecture fine, on revient au partage classique
 de Teams.
 
+**Pourquoi 720p et pas 1080p.** Essai du 17/12/2026 (Teams, même poste) : un
+filtre de test proposait six formats (NV12, YUY2, I420 en 1280×720 et en
+1920×1080). Teams a choisi NV12 1280×720, que le 1080p soit proposé après ou
+avant le 720p. Teams demande donc du 720p à une caméra : diffuser en 1080p
+demanderait de changer le protocole, le filtre et l'application sans rien
+gagner dans Teams. L'essai n'a pas été conservé dans le code.
+
 **Le risque principal pour l'utilisateur est la fuite de données.** Diffuser son
 écran en continu, dans une vignette que l'on ne regarde pas, peut montrer un
 courriel, un mot de passe ou un document confidentiel. La conception doit donc
