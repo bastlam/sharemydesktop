@@ -1,0 +1,38 @@
+<Project Sdk="WixToolset.Sdk/5.0.2">
+
+  <!-- MSI x64 pour toute la machine. Construit par installer/build.ps1, qui prépare d'abord
+       le filtre caméra (MSBuild) et l'application publiée en autonome (dotnet publish).
+       Hors de ShareMyDesktop.sln : il dépend de ces sorties. -->
+  <PropertyGroup>
+    <InstallerPlatform>x64</InstallerPlatform>
+    <OutputName>ShareMyDesktop-$(Version)-x64</OutputName>
+    <OutputPath>$(MSBuildThisFileDirectory)..\artifacts\installer\</OutputPath>
+    <AppPublishDir Condition="'$(AppPublishDir)' == ''">$(MSBuildThisFileDirectory)..\artifacts\publish\app\</AppPublishDir>
+    <CameraDll Condition="'$(CameraDll)' == ''">$(MSBuildThisFileDirectory)..\x64\Release\ShareMyDesktop.Camera.dll</CameraDll>
+    <!-- Propriété distincte : une propriété passée en ligne de commande ne peut pas être redéfinie. -->
+    <AppDir>$([MSBuild]::EnsureTrailingSlash('$(AppPublishDir)'))</AppDir>
+    <AppIcon>$(MSBuildThisFileDirectory)..\assets\icons\app.ico</AppIcon>
+    <!-- Version unique : Directory.Build.props (SmdVersion*). -->
+    <DefineConstants>ProductVersion=$(Version);CameraDll=$(CameraDll);AppIcon=$(AppIcon)</DefineConstants>
+    <!-- ICE61 : mise à jour majeure autorisant la même version (sans conséquence).
+         ICE43, ICE57 : faux positifs pour un raccourci du menu Démarrer dans un paquet perMachine
+         (ALLUSERS=1 : ProgramMenuFolder est celui de tous les utilisateurs). -->
+    <SuppressIces>ICE61;ICE43;ICE57</SuppressIces>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <BindPath Include="$(AppDir)" BindName="app" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="WixToolset.UI.wixext" />
+    <PackageReference Include="WixToolset.Util.wixext" />
+  </ItemGroup>
+
+  <!-- Arrêt clair si les entrées manquent (lancer installer/build.ps1). -->
+  <Target Name="CheckInputs" BeforeTargets="Build">
+    <Error Condition="!Exists('$(AppDir)ShareMyDesktop.exe')" Text="Published application not found in $(AppDir). Run installer\build.ps1." />
+    <Error Condition="!Exists('$(CameraDll)')" Text="Camera filter not found: $(CameraDll). Run installer\build.ps1." />
+  </Target>
+
+</Project>

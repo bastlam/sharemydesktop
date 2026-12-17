@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Tests xUnit de la bibliothèque : sans interface, sans caméra ni GPU. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.18362.0</SupportedOSPlatformVersion>
+    <IsPackable>false</IsPackable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- Noms de tests avec soulignés, méthodes publiques non documentées : normal pour des tests. -->
+    <NoWarn>$(NoWarn);CA1707;CA1515;CA2007</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="coverlet.collector" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\ShareMyDesktop.Core\ShareMyDesktop.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+    <!-- Fichiers de référence pour comparer les images intégrées. -->
+    <None Include="..\..\assets\neutral_nv12.bin" Link="assets\neutral_nv12.bin" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\src\protocol\smd_protocol.h" Link="assets\smd_protocol.h" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

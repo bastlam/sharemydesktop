@@ -1,0 +1,19 @@
+<Project>
+  <!-- Les projets C++ (.vcxproj) ne se construisent qu'avec le MSBuild de Visual Studio :
+       les cibles C++ (Microsoft.Cpp.*) n'existent pas dans le SDK .NET. Sous « dotnet build »
+       (MSBuildRuntimeType = Core), ce fichier remplace ces cibles par des cibles vides : la
+       solution se construit quand même pour la partie C#, et un message indique que le
+       filtre caméra n'a pas été construit. -->
+  <Target Name="Build">
+    <Message Importance="high" Text="$(MSBuildProjectName) : projet C++ ignoré par dotnet build. Pour construire le filtre caméra : msbuild ShareMyDesktop.sln -p:Configuration=Release -p:Platform=x64" />
+  </Target>
+  <Target Name="Rebuild" DependsOnTargets="Build" />
+  <Target Name="Clean" />
+  <Target Name="Restore" />
+  <Target Name="VSTest" />
+  <Target Name="Publish" />
+  <Target Name="Pack" />
+  <Target Name="GetTargetPath" />
+  <Target Name="GetNativeManifest" />
+  <Target Name="GetCopyToOutputDirectoryItems" />
+</Project>

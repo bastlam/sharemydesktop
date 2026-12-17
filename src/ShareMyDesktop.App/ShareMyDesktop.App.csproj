@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Application WPF : n'affiche et ne transmet que des commandes ; la logique est dans Core. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.18362.0</SupportedOSPlatformVersion>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>ShareMyDesktop.App</RootNamespace>
+    <AssemblyName>ShareMyDesktop</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- Icône générée par tools/IconGen depuis Resources/AppIconArt.cs. -->
+    <ApplicationIcon>..\..\assets\icons\app.ico</ApplicationIcon>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <!-- Build et débogage dépendants du runtime installé ; publication autonome x64
+         (runtime .NET embarqué, sans découpage) : dotnet publish src/ShareMyDesktop.App -c Release -->
+    <SelfContained>false</SelfContained>
+    <PublishSelfContained>true</PublishSelfContained>
+    <PublishTrimmed>false</PublishTrimmed>
+    <!-- Textes d interface formatés rarement : pas besoin de CompositeFormat en cache. -->
+    <NoWarn>$(NoWarn);CA1863</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="H.NotifyIcon.Wpf" />
+    <Using Include="System.IO" />
+    <Resource Include="..\..\assets\icons\app.ico" Link="Resources\app.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ShareMyDesktop.Core\ShareMyDesktop.Core.csproj" />
+  </ItemGroup>
+
+</Project>

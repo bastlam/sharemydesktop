@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Filtre caméra virtuelle ShareMyDesktop (DLL COM DirectShow, x64).
+     Fork de Softcam (MIT) : voir LICENSE-softcam.txt.
+     Dépend du projet ShareMyDesktop.Camera.BaseClasses. -->
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>17.0</VCProjectVersion>
+    <ProjectGuid>{691399E2-81CD-4CEA-9B5A-60AA6C584AC5}</ProjectGuid>
+    <RootNamespace>ShareMyDesktopCamera</RootNamespace>
+    <Keyword>Win32Proj</Keyword>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" Condition="'$(MSBuildRuntimeType)' != 'Core'" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <PlatformToolset>v145</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <PlatformToolset>v145</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" Condition="'$(MSBuildRuntimeType)' != 'Core'" />
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup>
+    <TargetName>ShareMyDesktop.Camera</TargetName>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <ClCompile>
+      <WarningLevel>Level4</WarningLevel>
+      <TreatWarningAsError>true</TreatWarningAsError>
+      <SDLCheck>true</SDLCheck>
+      <ConformanceMode>true</ConformanceMode>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+      <PreprocessorDefinitions>WIN32;_DEBUG;_WINDOWS;_USRDLL;UNICODE;_UNICODE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>..\protocol;$(MSBuildProjectDirectory);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <!-- Les BaseClasses sont du code tiers : leurs en-têtes sont traités comme externes, sans avertissements. -->
+      <ExternalWarningLevel>TurnOffAllWarnings</ExternalWarningLevel>
+      <AdditionalOptions>/external:I "$(MSBuildProjectDirectory)\..\ShareMyDesktop.Camera.BaseClasses" /wd6509 /wd28204 %(AdditionalOptions)</AdditionalOptions>
+      <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
+      <Optimization>Disabled</Optimization>
+      <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <ModuleDefinitionFile>ShareMyDesktop.Camera.def</ModuleDefinitionFile>
+      <AdditionalDependencies>strmiids.lib;winmm.lib;ole32.lib;oleaut32.lib;uuid.lib;advapi32.lib;shell32.lib;user32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <ClCompile>
+      <WarningLevel>Level4</WarningLevel>
+      <TreatWarningAsError>true</TreatWarningAsError>
+      <SDLCheck>true</SDLCheck>
+      <ConformanceMode>true</ConformanceMode>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+      <EnablePREfast>true</EnablePREfast>
+      <PreprocessorDefinitions>WIN32;NDEBUG;_WINDOWS;_USRDLL;UNICODE;_UNICODE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>..\protocol;$(MSBuildProjectDirectory);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <ExternalWarningLevel>TurnOffAllWarnings</ExternalWarningLevel>
+      <AdditionalOptions>/external:I "$(MSBuildProjectDirectory)\..\ShareMyDesktop.Camera.BaseClasses" /wd6509 /wd28204 %(AdditionalOptions)</AdditionalOptions>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <Optimization>MaxSpeed</Optimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
+      <ModuleDefinitionFile>ShareMyDesktop.Camera.def</ModuleDefinitionFile>
+      <AdditionalDependencies>strmiids.lib;winmm.lib;ole32.lib;oleaut32.lib;uuid.lib;advapi32.lib;shell32.lib;user32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <!-- Version définie une seule fois dans Directory.Build.props (SmdVersion*). -->
+  <PropertyGroup>
+    <SmdVersionDefines>SMD_VERSION_MAJOR=$(SmdVersionMajor);SMD_VERSION_MINOR=$(SmdVersionMinor);SMD_VERSION_PATCH=$(SmdVersionPatch)</SmdVersionDefines>
+  </PropertyGroup>
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <PreprocessorDefinitions>$(SmdVersionDefines);%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ResourceCompile>
+      <PreprocessorDefinitions>$(SmdVersionDefines);%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ResourceCompile>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="CameraLog.cpp" />
+    <ClCompile Include="DShowSource.cpp" />
+    <ClCompile Include="dllmain.cpp" />
+    <ClCompile Include="FrameRingReader.cpp" />
+    <ClCompile Include="NeutralFrame.cpp" />
+    <ClCompile Include="Registration.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="CameraIds.h" />
+    <ClInclude Include="Version.h" />
+    <ClInclude Include="CameraLog.h" />
+    <ClInclude Include="DShowSource.h" />
+    <ClInclude Include="FrameRingReader.h" />
+    <ClInclude Include="NeutralFrame.h" />
+    <ClInclude Include="resource.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="ShareMyDesktop.Camera.rc" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="ShareMyDesktop.Camera.def" />
+    <None Include="LICENSE-softcam.txt" />
+    <None Include="..\..\assets\neutral_nv12.bin" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\ShareMyDesktop.Camera.BaseClasses\ShareMyDesktop.Camera.BaseClasses.vcxproj">
+      <Project>{E0E89C63-3361-47A3-BF8A-854ED10DD0C1}</Project>
+    </ProjectReference>
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" Condition="'$(MSBuildRuntimeType)' != 'Core'" />
+  <!-- Sous « dotnet build » : cibles vides (voir ce fichier). -->
+  <Import Project="..\CppProjectsUnderDotnetCli.targets" Condition="'$(MSBuildRuntimeType)' == 'Core'" />
+</Project>

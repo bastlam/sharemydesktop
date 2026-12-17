@@ -1,0 +1,9 @@
+<Project>
+  <!-- Importé seulement quand on construit ShareMyDesktop.sln en ligne de commande.
+       NU1503 : la restauration NuGet de la solution ignore les deux projets C++ (ils n'ont aucun
+       paquet NuGet) ; sous « dotnet build » ce n'est pas un problème : avertissement ramené à
+       un simple message. -->
+  <PropertyGroup>
+    <MSBuildWarningsAsMessages>$(MSBuildWarningsAsMessages);NU1503</MSBuildWarningsAsMessages>
+  </PropertyGroup>
+</Project>

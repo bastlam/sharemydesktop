@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Paquet MSI de ShareMyDesktop (voir « Installation » dans docs/designs/sharemydesktop.md). -->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui"
+     xmlns:util="http://wixtoolset.org/schemas/v4/wxs/util">
+
+  <!-- UpgradeCode constant : ne jamais le changer (une nouvelle version remplace l'ancienne). -->
+  <Package Name="ShareMyDesktop"
+           Manufacturer="Bastien Lamugniere"
+           Version="$(ProductVersion)"
+           UpgradeCode="B605F01C-6D27-42C0-94E3-A443D641990D"
+           Scope="perMachine"
+           Language="1036"
+           Codepage="1252"
+           Compressed="yes">
+
+    <SummaryInformation Description="ShareMyDesktop — webcam virtuelle de partage d'écran" Codepage="1252" />
+
+    <MajorUpgrade DowngradeErrorMessage="Une version plus récente de ShareMyDesktop est déjà installée." />
+    <MediaTemplate EmbedCab="yes" />
+
+    <!-- Conditions : Windows 64 bits, build 18362 (Windows 10 1903) ou plus. -->
+    <Property Id="WINDOWSBUILD">
+      <RegistrySearch Id="WindowsBuildSearch" Root="HKLM" Key="SOFTWARE\Microsoft\Windows NT\CurrentVersion"
+                      Name="CurrentBuildNumber" Type="raw" Bitness="always64" />
+    </Property>
+    <Launch Condition="Installed OR VersionNT64" Message="ShareMyDesktop nécessite Windows 64 bits." />
+    <Launch Condition="Installed OR (WINDOWSBUILD &gt;= 18362)" Message="ShareMyDesktop nécessite Windows 10 version 1903 (build 18362) ou plus récent." />
+
+    <!-- Ajout/suppression de programmes. -->
+    <Icon Id="AppIcon.ico" SourceFile="$(AppIcon)" />
+    <Property Id="ARPPRODUCTICON" Value="AppIcon.ico" />
+
+    <!-- Interface minimale : licence, progression ; dialogue « fichiers utilisés » du gestionnaire
+         de redémarrage (propose de fermer Teams si la DLL du filtre y est chargée). -->
+    <ui:WixUI Id="WixUI_Minimal" />
+    <WixVariable Id="WixUILicenseRtf" Value="License.rtf" />
+
+    <!-- Application en cours d'exécution (mise à jour, désinstallation) : demande de fermeture,
+         puis arrêt forcé après 5 s. Sans écrivain, le filtre repasse de lui-même à l'image neutre. -->
+    <util:CloseApplication Id="CloseShareMyDesktop" Target="ShareMyDesktop.exe"
+                           CloseMessage="yes" TerminateProcess="1" Timeout="5" RebootPrompt="no" />
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="ShareMyDesktop">
+        <Directory Id="CAMERAFOLDER" Name="camera" />
+      </Directory>
+    </StandardDirectory>
+
+    <Feature Id="Main" Title="ShareMyDesktop" Level="1">
+      <!-- Application publiée en autonome (runtime .NET inclus), sauf l'exécutable traité à part. -->
+      <Files Directory="INSTALLFOLDER" Include="!(bindpath.app)\**">
+        <Exclude Files="!(bindpath.app)\ShareMyDesktop.exe" />
+      </Files>
+
+      <Component Id="AppExe" Directory="INSTALLFOLDER">
+        <File Id="ShareMyDesktopExe" Source="!(bindpath.app)\ShareMyDesktop.exe" KeyPath="yes">
+          <Shortcut Id="StartMenuShortcut" Directory="ProgramMenuFolder" Name="ShareMyDesktop"
+                    Description="Webcam virtuelle de partage d'écran" WorkingDirectory="INSTALLFOLDER"
+                    Icon="AppIcon.ico" Advertise="no" />
+        </File>
+      </Component>
+
+      <!-- Filtre caméra : enregistré par les actions ci-dessous, pas par les tables COM du MSI
+           (DllRegisterServer inscrit aussi le filtre dans la catégorie des caméras). -->
+      <Component Id="CameraFilter" Directory="CAMERAFOLDER">
+        <File Id="CameraDll" Source="$(CameraDll)" KeyPath="yes" />
+      </Component>
+    </Feature>
+
+    <!-- Enregistrement du filtre : regsvr32 en tant que système (élevé), après la copie des fichiers.
+         Annulation de l'installation : désenregistrement. Désinstallation : désenregistrement avant
+         la suppression des fichiers (aucune caméra fantôme dans Teams). -->
+    <SetProperty Id="RegisterFilter" Value="&quot;[System64Folder]regsvr32.exe&quot; /s &quot;[CAMERAFOLDER]ShareMyDesktop.Camera.dll&quot;" Before="RegisterFilter" Sequence="execute" />
+    <SetProperty Id="RollbackRegisterFilter" Value="&quot;[System64Folder]regsvr32.exe&quot; /u /s &quot;[CAMERAFOLDER]ShareMyDesktop.Camera.dll&quot;" Before="RollbackRegisterFilter" Sequence="execute" />
+    <SetProperty Id="UnregisterFilter" Value="&quot;[System64Folder]regsvr32.exe&quot; /u /s &quot;[CAMERAFOLDER]ShareMyDesktop.Camera.dll&quot;" Before="UnregisterFilter" Sequence="execute" />
+
+    <CustomAction Id="RegisterFilter" DllEntry="WixQuietExec" BinaryRef="Wix4UtilCA_X64" Execute="deferred" Impersonate="no" Return="check" />
+    <CustomAction Id="RollbackRegisterFilter" DllEntry="WixQuietExec" BinaryRef="Wix4UtilCA_X64" Execute="rollback" Impersonate="no" Return="ignore" />
+    <CustomAction Id="UnregisterFilter" DllEntry="WixQuietExec" BinaryRef="Wix4UtilCA_X64" Execute="deferred" Impersonate="no" Return="ignore" />
+
+    <InstallExecuteSequence>
+      <Custom Action="RollbackRegisterFilter" Before="RegisterFilter" Condition="NOT REMOVE~=&quot;ALL&quot;" />
+      <Custom Action="RegisterFilter" After="InstallFiles" Condition="NOT REMOVE~=&quot;ALL&quot;" />
+      <Custom Action="UnregisterFilter" Before="RemoveFiles" Condition="REMOVE~=&quot;ALL&quot;" />
+    </InstallExecuteSequence>
+  </Package>
+</Wix>

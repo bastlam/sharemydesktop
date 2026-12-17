@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Bibliothèque sans interface : machine à états, contrat de mémoire partagée, pipeline GPU, réglages. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.18362.0</SupportedOSPlatformVersion>
+    <RootNamespace>ShareMyDesktop.Core</RootNamespace>
+    <AssemblyName>ShareMyDesktop.Core</AssemblyName>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Description>Cœur de ShareMyDesktop : état, protocole, pipeline, diagnostic.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Vortice.Direct3D11" />
+    <PackageReference Include="Vortice.DXGI" />
+    <PackageReference Include="Vortice.D3DCompiler" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Image neutre et image « indisponible » : fichiers NV12 versionnés, générés par NeutralFrameGen. -->
+    <EmbeddedResource Include="..\..\assets\neutral_nv12.bin" LogicalName="ShareMyDesktop.neutral_nv12.bin" />
+    <EmbeddedResource Include="..\..\assets\unavailable_nv12.bin" LogicalName="ShareMyDesktop.unavailable_nv12.bin" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="ShareMyDesktop.Core.Tests" />
+  </ItemGroup>
+
+</Project>

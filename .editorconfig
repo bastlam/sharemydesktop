@@ -1,0 +1,26 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = crlf
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.{cs,xaml}]
+indent_style = space
+indent_size = 4
+
+[*.{h,cpp,vcxproj,props,targets}]
+indent_style = space
+indent_size = 4
+
+[*.{json,md,props}]
+indent_size = 2
+
+[*.cs]
+# Les noms comme Stop ne gênent pas : pas de consommateur VB.
+dotnet_diagnostic.CA1716.severity = none
+# Messages du journal en anglais, pas de ressources localisées pour le journal.
+dotnet_diagnostic.CA1303.severity = none
+# Événements de la machine à états : types imbriqués voulus.
+dotnet_diagnostic.CA1034.severity = none

@@ -1,0 +1,25 @@
+<Project>
+  <!-- Numéro de version de ShareMyDesktop : seul endroit où il est défini. Importé aussi par
+       les projets C++ (MSBuild lit Directory.Build.props pour tous les projets) : le filtre
+       caméra le reçoit en macros SMD_VERSION_* (ressource de version, journal, case de lecteur). -->
+  <PropertyGroup>
+    <SmdVersionMajor>1</SmdVersionMajor>
+    <SmdVersionMinor>0</SmdVersionMinor>
+    <SmdVersionPatch>0</SmdVersionPatch>
+    <Version>$(SmdVersionMajor).$(SmdVersionMinor).$(SmdVersionPatch)</Version>
+  </PropertyGroup>
+
+  <!-- Configuration commune à tous les projets C# de ShareMyDesktop. -->
+  <PropertyGroup Condition="'$(MSBuildProjectExtension)' == '.csproj'">
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
+    <PlatformTarget>x64</PlatformTarget>
+    <Company>Bastien Lamugniere</Company>
+    <Product>ShareMyDesktop</Product>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+</Project>
