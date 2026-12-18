@@ -5,10 +5,13 @@ x64/
 *.user
 .vs/
 TestResults/
-# Données locales des outils
-.egm-office/
 # Sorties de publication et MSI (installer/build.ps1)
 artifacts/
-# Outillage local (non publié)
-.github/
 .vscode/
+
+# >>> EGM (egm-copilot): installed files and EGM Office work files, added by the installer
+/.egm-office/
+/.github/egm-copilot/
+/.github/agents/egm*.agent.md
+/.github/skills/egm-*/
+# <<< EGM (egm-copilot)
