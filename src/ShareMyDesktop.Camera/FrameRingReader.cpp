@@ -138,8 +138,11 @@ FrameStatus FrameRingReader::ReadFrame(std::uint8_t* dst) noexcept {
         }
 
         // Battement de l'écrivain : sans battement récent, image neutre.
+        // L'horloge est relue APRÈS le battement : l'écrivain (cadencé lui aussi à 24 i/s)
+        // peut l'avoir écrit après le QpcNow() du début de cette fonction ; comparé à
+        // l'ancien « now », son âge serait négatif et l'image neutre servie à tort.
         const std::int64_t heartbeat = AtomicAt<std::int64_t>(m_view, 56).load(std::memory_order_acquire);
-        if (!IsRecent(now, heartbeat)) {
+        if (!IsRecent(QpcNow(), heartbeat)) {
             return FrameStatus::Stale;
         }
 
@@ -228,7 +231,9 @@ bool FrameRingReader::IsRecent(std::int64_t nowQpc, std::int64_t heartbeatQpc) c
     }
     const std::int64_t age = nowQpc - heartbeatQpc;
     if (age < 0) {
-        return false;
+        // Battement daté juste après la lecture de l'horloge : récent. Au-delà d'une
+        // seconde dans le futur, la valeur est incohérente.
+        return -age < m_qpcFrequency;
     }
     // Évite le dépassement de age * 1000 : au-delà de 10 s, ce n'est jamais récent.
     if (age > m_qpcFrequency * 10) {

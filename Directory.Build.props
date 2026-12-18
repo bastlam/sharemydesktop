@@ -5,7 +5,7 @@
   <PropertyGroup>
     <SmdVersionMajor>1</SmdVersionMajor>
     <SmdVersionMinor>0</SmdVersionMinor>
-    <SmdVersionPatch>0</SmdVersionPatch>
+    <SmdVersionPatch>1</SmdVersionPatch>
     <Version>$(SmdVersionMajor).$(SmdVersionMinor).$(SmdVersionPatch)</Version>
   </PropertyGroup>
 

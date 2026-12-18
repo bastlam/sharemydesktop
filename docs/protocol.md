@@ -65,6 +65,10 @@ Little-endian, naturally aligned, 4096-byte header. Total size = 4096 + 3 × 1 3
   At most 2 attempts, otherwise the last valid copy if still fresh, else the neutral frame.
 * **Fresh frame**: `writerHeartbeatQpc` ≠ 0 and younger than **500 ms**. Otherwise, or when the header is
   missing, invalid or of an unknown major version, the reader serves its built-in neutral frame.
+  The reader reads its own QPC clock *after* loading `writerHeartbeatQpc`, so the age is never negative.
+  Writer and reader both run at 24 fps on the same clock: with a clock read taken before the load, the
+  heartbeat is regularly a few microseconds "in the future", and treating that as stale makes the camera
+  flicker to the neutral frame for one frame. A heartbeat less than 1 s in the future counts as fresh.
 * **Opening**: try `FILE_MAP_READ | FILE_MAP_WRITE`, then `FILE_MAP_READ` (read-only readers take no
   reader slot). `VirtualQuery` must report at least `SMD_TOTAL_SIZE` and the header must be valid.
 * **Readers**: each reader instance reserves a slot by compare-exchange on `processId` (0 = free) and writes
